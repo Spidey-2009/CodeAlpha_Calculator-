@@ -1,0 +1,422 @@
+/* =========================================
+   1. GLOBAL STYLES
+========================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* =========================================
+   2. WELCOME PAGE
+========================================= */
+
+.welcome-page {
+    min-height: 100vh;
+    background: linear-gradient(125deg,hsl(69, 77%, 62%),#42a9ed);
+}
+
+#welcome-section {
+    min-height: 100vh;
+    padding: 40px 20px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+}
+
+
+/* Hero Card */
+
+.hero-card {
+    width: min(1100px, 100%);
+    min-height: 480px;
+    padding: 60px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 40px;
+    background: linear-gradient(110deg,hsl(194, 100%, 50%) 55%,hsl(60, 100%, 80%));
+    border-radius: 24px;
+    box-shadow:0 20px 45px rgba(0, 0, 0, 0.18);
+}
+
+
+/* Left Content */
+
+.eyebrow {
+    color: #000;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+.hero-text h1 {
+    color: #17345a;
+    font-size: clamp(30px, 4vw, 45px);
+    line-height: 1.15;
+    margin: 20px 0;
+}
+
+.hero-text p {
+    color: #000000;
+    font-size: 17px;
+    line-height: 1.8;
+    margin-bottom: 30px;
+}
+
+
+/* Open Calculator Button */
+
+.open-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 15px 26px;
+    color: #ffffff;
+    background: #173c70;
+    border: none;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.3s,   
+    transform 0.3s;
+}
+
+.open-button:hover {
+    background: #245a9b;
+    transform: translateY(-3px);
+}
+
+.open-button:active {
+    transform: scale(0.97);
+}
+
+/* Right Illustration */
+
+.hero-image {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.hero-image img {
+    width: 85%;
+    max-width: 380px;
+    height: auto;
+    object-fit: contain;
+}
+
+/* Welcome Footer */
+
+.welcome-footer {
+    width: 100%;
+    margin: 0;
+    color: #ffffff;
+    font-size: 13px;
+    text-align: center;
+}
+
+
+/* =========================================
+   3. CALCULATOR PAGE
+========================================= */
+
+.calculator-page {
+    min-height: 100vh;
+    padding: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg,#101820,#243447);
+}
+
+
+/* Calculator Container */
+
+.calculator-container {
+    width: min(340px, 100%);
+    padding: 16px;
+    background: #18232e;
+    border: 1px solid #344454;
+    border-radius: 22px;
+    box-shadow:0 18px 50px rgba(0, 0, 0, 0.4);
+}
+
+
+/* =========================================
+   4. CALCULATOR HEADER
+========================================= */
+
+.calculator-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+
+/* Back Button */
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 11px;
+    color: #dce8f5;
+    background: #293b4c;
+    text-decoration: none;
+    font-size: 12px;
+    border-radius: 8px;
+    transition: background 0.2s;
+}
+
+.back-button:hover {
+    background: #3b536b;
+}
+
+
+/* Calculator Label */
+
+.calculator-label {
+    color: #8196aa;
+    font-size: 9px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+
+/* Calculator Heading */
+
+.calculator-container h1 {
+    color: #ffffff;
+    text-align: center;
+    font-size: 21px;
+    margin: 12px 0 15px;
+}
+
+
+/* =========================================
+   5. CALCULATOR DISPLAY
+========================================= */
+
+.calculator-display {
+    width: 100%;
+    min-height: 85px;
+    padding: 10px 13px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    background: #101820;
+    border: 1px solid #344454;
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+
+/* First Operand + Operator */
+
+#expression {
+    width: 100%;
+    min-height: 20px;
+    color: #91a5b9;
+    font-size: 14px;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+
+/* Current Operand / Result */
+
+#display {
+    width: 100%;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    color: #ffffff;
+    font-size: 34px;
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+
+/* Smaller text so error messages and long numbers stay on one line */
+
+#display.is-long {
+    font-size: 24px;
+}
+
+#display.is-error {
+    font-size: 20px;
+}
+
+
+/* =========================================
+   6. CALCULATOR KEYPAD
+========================================= */
+
+#keypad {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0, 1fr));
+    gap: 8px;
+}
+
+
+/* All Buttons */
+
+#keypad button {
+    min-width: 0;
+    min-height: 46px;
+    border: none;
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.15s,filter 0.15s,background 0.15s;
+}
+
+
+/* Number Buttons */
+
+.number,.zero,.decimal {
+    background: #293541;
+}
+
+
+/* Operator Buttons */
+
+.addition,.subtraction,.multiplication,.division,.percent {
+    background: #244b70;
+}
+
+
+/* Special Buttons */
+
+.clear,.backspace {
+    background: #713f46;
+}
+
+
+/* Equals Button */
+
+.equals {
+    background: #1675c5;
+}
+
+
+/* Zero Spans Two Columns */
+
+.zero {
+    grid-column: span 2;
+}
+
+
+/* Hover Effect */
+
+#keypad button:hover {
+    filter: brightness(1.25);
+}
+
+
+/* Active Effect */
+
+#keypad button:active {
+    transform: scale(0.94);
+}
+
+
+/* Keyboard Focus */
+
+#keypad button:focus-visible,.back-button:focus-visible,.open-button:focus-visible {
+    outline: 3px solid #75c9ff;
+    outline-offset: 3px;
+}
+
+
+/* Hide the focus ring unless the user is navigating with Tab */
+
+body:not(.tab-navigation) #keypad button:focus-visible,
+body:not(.tab-navigation) .back-button:focus-visible {
+    outline: none;
+}
+
+
+/* Calculator Footer */
+
+.calculator-footer {
+    margin-top: 12px;
+    color: #8196aa;
+    text-align: center;
+    font-size: 10px;
+}
+
+
+/* =========================================
+   7. RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 700px) {
+
+    .hero-card {
+        grid-template-columns: 1fr;
+        padding: 30px;
+        text-align: center;
+        gap: 25px;
+    }
+
+    .hero-image img {
+        max-width: 250px;
+    }
+
+}
+
+
+@media (max-width: 400px) {
+
+    .calculator-page {
+        padding: 10px;
+    }
+
+    .calculator-container {
+        padding: 14px;
+    }
+
+    #keypad {
+        gap: 7px;
+    }
+
+    #keypad button {
+        min-height: 43px;
+        font-size: 17px;
+    }
+
+    #display {
+        font-size: 30px;
+    }
+
+    #display.is-long {
+        font-size: 21px;
+    }
+
+    #display.is-error {
+        font-size: 18px;
+    }
+
+    .hero-card {
+        padding: 22px;
+    }
+
+}

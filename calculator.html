@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Calculator</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="script.js" defer></script>
+</head>
+
+<body class="calculator-page">
+
+    <main class="calculator-container">
+
+        <!-- Header -->
+        <header class="calculator-header">
+
+            <a href="index.html" class="back-button">
+                <span aria-hidden="true">←</span>
+                Back
+            </a>
+
+            <span class="calculator-label">
+                MY CALCULATOR
+            </span>
+
+        </header>
+
+        <h1>Calculator</h1>
+
+        <!-- Calculator Display -->
+        <section
+            class="calculator-display"
+            aria-label="Calculator display"
+            aria-live="polite"
+            aria-atomic="true"
+        >
+
+            <!-- First operand and operator -->
+            <div id="expression"></div>
+
+            <!-- Current operand or result -->
+            <div id="display">0</div>
+
+        </section>
+
+        <!-- Calculator Keypad -->
+        <section id="keypad" aria-label="Calculator keypad">
+
+            <!-- First Row -->
+            <button type="button" class="clear">AC</button>
+            <button type="button" class="backspace" aria-label="Backspace">⌫</button>
+            <button type="button" class="percent">%</button>
+            <button type="button" class="division">÷</button>
+
+            <!-- Second Row -->
+            <button type="button" class="number">7</button>
+            <button type="button" class="number">8</button>
+            <button type="button" class="number">9</button>
+            <button type="button" class="multiplication">×</button>
+
+            <!-- Third Row -->
+            <button type="button" class="number">4</button>
+            <button type="button" class="number">5</button>
+            <button type="button" class="number">6</button>
+            <button type="button" class="subtraction">−</button>
+
+            <!-- Fourth Row -->
+            <button type="button" class="number">1</button>
+            <button type="button" class="number">2</button>
+            <button type="button" class="number">3</button>
+            <button type="button" class="addition">+</button>
+
+            <!-- Fifth Row -->
+            <button type="button" class="zero">0</button>
+            <button type="button" class="decimal">.</button>
+            <button type="button" class="equals">=</button>
+
+        </section>
+
+        <footer class="calculator-footer">
+            Basic arithmetic calculator
+        </footer>
+
+    </main>
+
+</body>
+</html>
