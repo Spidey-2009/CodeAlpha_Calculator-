@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -7,6 +6,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>My Calculator</title>
+
+    <!-- Sets the saved (or system) theme before the page is drawn, so it never flashes -->
+    <script>
+        (function () {
+            var theme = null;
+
+            try {
+                theme = localStorage.getItem("calculator-theme");
+            } catch (error) {}
+
+            if (theme !== "light" && theme !== "dark") {
+                theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches
+                    ? "light"
+                    : "dark";
+            }
+
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
 
     <link rel="stylesheet" href="style.css">
 
@@ -25,9 +43,44 @@
                 Back
             </a>
 
-            <span class="calculator-label">
-                MY CALCULATOR
-            </span>
+            <div class="header-tools">
+
+                <span class="calculator-label">
+                    MY CALCULATOR
+                </span>
+
+                <button
+                    type="button"
+                    id="history-toggle"
+                    class="icon-button"
+                    aria-label="Show history"
+                    title="Show history"
+                    aria-expanded="false"
+                    aria-controls="history-panel"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 7v5l3 2"></path>
+                    </svg>
+                </button>
+
+                <button
+                    type="button"
+                    id="theme-toggle"
+                    class="icon-button"
+                    aria-label="Switch to light theme"
+                    title="Switch to light theme"
+                >
+                    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+                    </svg>
+                    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+                    </svg>
+                </button>
+
+            </div>
 
         </header>
 
@@ -49,39 +102,60 @@
 
         </section>
 
-        <!-- Calculator Keypad -->
-        <section id="keypad" aria-label="Calculator keypad">
+        <!-- Keypad, with the history panel covering it when open -->
+        <div class="keypad-area">
 
-            <!-- First Row -->
-            <button type="button" class="clear">AC</button>
-            <button type="button" class="backspace" aria-label="Backspace">⌫</button>
-            <button type="button" class="percent">%</button>
-            <button type="button" class="division">÷</button>
+            <!-- Calculator Keypad -->
+            <section id="keypad" aria-label="Calculator keypad">
 
-            <!-- Second Row -->
-            <button type="button" class="number">7</button>
-            <button type="button" class="number">8</button>
-            <button type="button" class="number">9</button>
-            <button type="button" class="multiplication">×</button>
+                <!-- First Row -->
+                <button type="button" class="clear">AC</button>
+                <button type="button" class="backspace" aria-label="Backspace">⌫</button>
+                <button type="button" class="percent">%</button>
+                <button type="button" class="division">÷</button>
 
-            <!-- Third Row -->
-            <button type="button" class="number">4</button>
-            <button type="button" class="number">5</button>
-            <button type="button" class="number">6</button>
-            <button type="button" class="subtraction">−</button>
+                <!-- Second Row -->
+                <button type="button" class="number">7</button>
+                <button type="button" class="number">8</button>
+                <button type="button" class="number">9</button>
+                <button type="button" class="multiplication">×</button>
 
-            <!-- Fourth Row -->
-            <button type="button" class="number">1</button>
-            <button type="button" class="number">2</button>
-            <button type="button" class="number">3</button>
-            <button type="button" class="addition">+</button>
+                <!-- Third Row -->
+                <button type="button" class="number">4</button>
+                <button type="button" class="number">5</button>
+                <button type="button" class="number">6</button>
+                <button type="button" class="subtraction">−</button>
 
-            <!-- Fifth Row -->
-            <button type="button" class="zero">0</button>
-            <button type="button" class="decimal">.</button>
-            <button type="button" class="equals">=</button>
+                <!-- Fourth Row -->
+                <button type="button" class="number">1</button>
+                <button type="button" class="number">2</button>
+                <button type="button" class="number">3</button>
+                <button type="button" class="addition">+</button>
 
-        </section>
+                <!-- Fifth Row -->
+                <button type="button" class="sign" aria-label="Change sign, positive or negative">±</button>
+                <button type="button" class="zero">0</button>
+                <button type="button" class="decimal">.</button>
+                <button type="button" class="equals">=</button>
+
+            </section>
+
+            <!-- History Panel -->
+            <section id="history-panel" class="history-panel" aria-label="Calculation history" hidden>
+
+                <div class="history-header">
+                    <h2>History</h2>
+                    <button type="button" id="history-clear" class="text-button">Clear</button>
+                    <button type="button" id="history-close" class="text-button" aria-label="Close history">✕</button>
+                </div>
+
+                <ul id="history-list" class="history-list"></ul>
+
+                <p id="history-empty" class="history-empty">No calculations yet.</p>
+
+            </section>
+
+        </div>
 
         <footer class="calculator-footer">
             Basic arithmetic calculator
