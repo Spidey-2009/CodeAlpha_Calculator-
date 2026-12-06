@@ -128,7 +128,78 @@ body {
 
 
 /* =========================================
-   3. CALCULATOR PAGE
+   3. THEME COLOURS (calculator page)
+========================================= */
+
+/* Dark is the default; calculator.html sets data-theme="light" or "dark" */
+
+:root {
+    --page-bg: linear-gradient(135deg, #101820, #243447);
+    --card-bg: #18232e;
+    --card-border: #344454;
+    --card-shadow: 0 18px 50px rgba(0, 0, 0, 0.4);
+
+    --text-strong: #ffffff;
+    --text-muted: #8196aa;
+    --text-expression: #91a5b9;
+
+    --display-bg: #101820;
+
+    --tool-bg: #293b4c;
+    --tool-bg-hover: #3b536b;
+    --tool-text: #dce8f5;
+
+    --key-number-bg: #293541;
+    --key-number-text: #ffffff;
+    --key-operator-bg: #244b70;
+    --key-operator-text: #ffffff;
+    --key-special-bg: #713f46;
+    --key-special-text: #ffffff;
+    --key-equals-bg: #1675c5;
+    --key-equals-text: #ffffff;
+
+    --hover-filter: brightness(1.25);
+    --focus-ring: #75c9ff;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+
+    --page-bg: linear-gradient(135deg, #e6edf5, #c9d8e8);
+    --card-bg: #ffffff;
+    --card-border: #cbd6e2;
+    --card-shadow: 0 18px 50px rgba(30, 55, 90, 0.18);
+
+    --text-strong: #12202e;
+    --text-muted: #566a7e;
+    --text-expression: #4d6176;
+
+    --display-bg: #eef3f8;
+
+    --tool-bg: #e3eaf2;
+    --tool-bg-hover: #d3deea;
+    --tool-text: #1d3144;
+
+    --key-number-bg: #e4eaf1;
+    --key-number-text: #12202e;
+    --key-operator-bg: #cfe0f2;
+    --key-operator-text: #0f3a63;
+    --key-special-bg: #f4d6da;
+    --key-special-text: #6b1f2a;
+    --key-equals-bg: #1675c5;
+    --key-equals-text: #ffffff;
+
+    --hover-filter: brightness(0.93);
+    --focus-ring: #0b63b0;
+}
+
+
+/* =========================================
+   4. CALCULATOR PAGE
 ========================================= */
 
 .calculator-page {
@@ -137,7 +208,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    background: linear-gradient(135deg,#101820,#243447);
+    background: var(--page-bg);
 }
 
 
@@ -146,21 +217,29 @@ body {
 .calculator-container {
     width: min(340px, 100%);
     padding: 16px;
-    background: #18232e;
-    border: 1px solid #344454;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
     border-radius: 22px;
-    box-shadow:0 18px 50px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--card-shadow);
 }
 
 
 /* =========================================
-   4. CALCULATOR HEADER
+   5. CALCULATOR HEADER
 ========================================= */
 
 .calculator-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
+}
+
+.header-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
 }
 
 
@@ -171,8 +250,8 @@ body {
     align-items: center;
     gap: 7px;
     padding: 8px 11px;
-    color: #dce8f5;
-    background: #293b4c;
+    color: var(--tool-text);
+    background: var(--tool-bg);
     text-decoration: none;
     font-size: 12px;
     border-radius: 8px;
@@ -180,24 +259,77 @@ body {
 }
 
 .back-button:hover {
-    background: #3b536b;
+    background: var(--tool-bg-hover);
 }
 
 
 /* Calculator Label */
 
 .calculator-label {
-    color: #8196aa;
+    margin-right: 4px;
+    color: var(--text-muted);
     font-size: 9px;
     font-weight: bold;
     letter-spacing: 2px;
+    white-space: nowrap;
+}
+
+
+/* History and Theme Buttons */
+
+.icon-button {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--tool-text);
+    background: var(--tool-bg);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.icon-button:hover {
+    background: var(--tool-bg-hover);
+}
+
+.icon-button[aria-expanded="true"] {
+    color: var(--key-operator-text);
+    background: var(--key-operator-bg);
+}
+
+.icon-button svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Dark theme shows the sun (switch to light), light theme shows the moon */
+
+.icon-moon {
+    display: none;
+}
+
+:root[data-theme="light"] .icon-sun {
+    display: none;
+}
+
+:root[data-theme="light"] .icon-moon {
+    display: block;
 }
 
 
 /* Calculator Heading */
 
 .calculator-container h1 {
-    color: #ffffff;
+    color: var(--text-strong);
     text-align: center;
     font-size: 21px;
     margin: 12px 0 15px;
@@ -205,7 +337,7 @@ body {
 
 
 /* =========================================
-   5. CALCULATOR DISPLAY
+   6. CALCULATOR DISPLAY
 ========================================= */
 
 .calculator-display {
@@ -217,8 +349,8 @@ body {
     flex-direction: column;
     justify-content: flex-end;
     align-items: flex-end;
-    background: #101820;
-    border: 1px solid #344454;
+    background: var(--display-bg);
+    border: 1px solid var(--card-border);
     border-radius: 13px;
     overflow: hidden;
 }
@@ -229,7 +361,7 @@ body {
 #expression {
     width: 100%;
     min-height: 20px;
-    color: #91a5b9;
+    color: var(--text-expression);
     font-size: 14px;
     text-align: right;
     overflow-wrap: anywhere;
@@ -244,7 +376,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    color: #ffffff;
+    color: var(--text-strong);
     font-size: 34px;
     font-weight: 600;
     text-align: right;
@@ -264,13 +396,27 @@ body {
 
 
 /* =========================================
-   6. CALCULATOR KEYPAD
+   7. CALCULATOR KEYPAD
 ========================================= */
+
+/* The history panel sits on top of the keypad */
+
+.keypad-area {
+    position: relative;
+}
 
 #keypad {
     display: grid;
     grid-template-columns: repeat(4,minmax(0, 1fr));
     gap: 8px;
+}
+
+
+/* While the history panel is open the keypad is inert; hide it too, so its
+   corners do not show around the panel's rounded corners */
+
+#keypad[inert] {
+    visibility: hidden;
 }
 
 
@@ -281,7 +427,7 @@ body {
     min-height: 46px;
     border: none;
     border-radius: 10px;
-    color: #ffffff;
+    color: var(--key-number-text);
     font-size: 18px;
     font-weight: 500;
     cursor: pointer;
@@ -292,42 +438,38 @@ body {
 /* Number Buttons */
 
 .number,.zero,.decimal {
-    background: #293541;
+    background: var(--key-number-bg);
 }
 
 
 /* Operator Buttons */
 
-.addition,.subtraction,.multiplication,.division,.percent {
-    background: #244b70;
+.addition,.subtraction,.multiplication,.division,.percent,.sign {
+    background: var(--key-operator-bg);
+    color: var(--key-operator-text);
 }
 
 
 /* Special Buttons */
 
 .clear,.backspace {
-    background: #713f46;
+    background: var(--key-special-bg);
+    color: var(--key-special-text);
 }
 
 
 /* Equals Button */
 
 .equals {
-    background: #1675c5;
-}
-
-
-/* Zero Spans Two Columns */
-
-.zero {
-    grid-column: span 2;
+    background: var(--key-equals-bg);
+    color: var(--key-equals-text);
 }
 
 
 /* Hover Effect */
 
 #keypad button:hover {
-    filter: brightness(1.25);
+    filter: var(--hover-filter);
 }
 
 
@@ -340,16 +482,28 @@ body {
 
 /* Keyboard Focus */
 
-#keypad button:focus-visible,.back-button:focus-visible,.open-button:focus-visible {
-    outline: 3px solid #75c9ff;
+#keypad button:focus-visible,
+.back-button:focus-visible,
+.open-button:focus-visible,
+.icon-button:focus-visible,
+.text-button:focus-visible,
+.history-item:focus-visible {
+    outline: 3px solid var(--focus-ring);
     outline-offset: 3px;
+}
+
+.history-item:focus-visible {
+    outline-offset: -3px;
 }
 
 
 /* Hide the focus ring unless the user is navigating with Tab */
 
 body:not(.tab-navigation) #keypad button:focus-visible,
-body:not(.tab-navigation) .back-button:focus-visible {
+body:not(.tab-navigation) .back-button:focus-visible,
+body:not(.tab-navigation) .icon-button:focus-visible,
+body:not(.tab-navigation) .text-button:focus-visible,
+body:not(.tab-navigation) .history-item:focus-visible {
     outline: none;
 }
 
@@ -358,14 +512,130 @@ body:not(.tab-navigation) .back-button:focus-visible {
 
 .calculator-footer {
     margin-top: 12px;
-    color: #8196aa;
+    color: var(--text-muted);
     text-align: center;
     font-size: 10px;
 }
 
 
 /* =========================================
-   7. RESPONSIVE DESIGN
+   8. HISTORY PANEL
+========================================= */
+
+.history-panel {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    background: var(--display-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 13px;
+}
+
+.history-panel[hidden] {
+    display: none;
+}
+
+.history-header {
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.history-header h2 {
+    margin: 0 auto 0 2px;
+    color: var(--text-strong);
+    font-size: 14px;
+}
+
+.text-button {
+    min-height: 28px;
+    padding: 4px 10px;
+    color: var(--tool-text);
+    background: var(--tool-bg);
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.text-button:hover:not(:disabled) {
+    background: var(--tool-bg-hover);
+}
+
+.text-button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.history-list {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.history-list[hidden] {
+    display: none;
+}
+
+.history-item {
+    width: 100%;
+    padding: 7px 10px;
+    display: block;
+    color: var(--key-number-text);
+    background: var(--key-number-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 9px;
+    text-align: right;
+    cursor: pointer;
+    transition: filter 0.15s;
+}
+
+.history-item:hover {
+    filter: var(--hover-filter);
+}
+
+.history-expression {
+    display: block;
+    color: var(--text-expression);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.history-result {
+    display: block;
+    font-size: 18px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.history-empty {
+    margin: 0;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.history-empty[hidden] {
+    display: none;
+}
+
+
+/* =========================================
+   9. RESPONSIVE DESIGN
 ========================================= */
 
 @media (max-width: 700px) {
@@ -379,6 +649,17 @@ body:not(.tab-navigation) .back-button:focus-visible {
 
     .hero-image img {
         max-width: 250px;
+    }
+
+}
+
+
+/* The small label makes way for the buttons on very narrow screens */
+
+@media (max-width: 360px) {
+
+    .calculator-label {
+        display: none;
     }
 
 }
@@ -417,6 +698,19 @@ body:not(.tab-navigation) .back-button:focus-visible {
 
     .hero-card {
         padding: 22px;
+    }
+
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    #keypad button,
+    .back-button,
+    .icon-button,
+    .text-button,
+    .history-item {
+        transition: none;
     }
 
 }
