@@ -8,6 +8,15 @@ const display = document.getElementById("display");
 const expression = document.getElementById("expression");
 const keypad = document.getElementById("keypad");
 
+const historyToggle = document.getElementById("history-toggle");
+const historyPanel = document.getElementById("history-panel");
+const historyList = document.getElementById("history-list");
+const historyEmpty = document.getElementById("history-empty");
+const historyClear = document.getElementById("history-clear");
+const historyClose = document.getElementById("history-close");
+
+const themeToggle = document.getElementById("theme-toggle");
+
 
 /* =========================================
    2. CALCULATOR STATE
@@ -20,8 +29,20 @@ let waitingForSecondOperand = false;
 let justCalculated = false;
 let percentApplied = false;
 
+// The last completed operation, so pressing = again repeats it
+let lastOperator = null;
+let lastOperand = null;
+
+// Newest calculation first (saved in the browser, see section 18)
+let calculationHistory = [];
+
 // Maximum digits that can be typed (matches the 12-digit result precision)
 const MAX_DIGITS = 12;
+
+function isErrorState() {
+
+    return currentInput === "Error" || currentInput === "Cannot divide by zero";
+}
 
 
 /* =========================================
@@ -82,6 +103,8 @@ function resetCalculator() {
     waitingForSecondOperand = false;
     justCalculated = false;
     percentApplied = false;
+    lastOperator = null;
+    lastOperand = null;
     updateDisplay();
 }
 
@@ -98,6 +121,8 @@ function showError(message) {
     waitingForSecondOperand = false;
     justCalculated = true;
     percentApplied = false;
+    lastOperator = null;
+    lastOperand = null;
     expression.textContent = "";
     renderDisplay();
 }
@@ -147,6 +172,12 @@ function inputNumber(number) {
     else if (currentInput === "0") {
 
         currentInput = number;
+    }
+
+    // Same for a negative number that was started with the +/- key
+    else if (currentInput === "-0") {
+
+        currentInput = "-" + number;
     }
 
     // Append digit (ignore extra digits beyond the limit)
@@ -308,16 +339,17 @@ function inputOperator(nextOperator) {
    11. EQUALS OPERATION
 ========================================= */
 
-function performCalculation() {
+// Negative numbers get brackets: 5 + (-3) =
+function operandText(value) {
 
-    if (operator === null ||waitingForSecondOperand ||justCalculated) {
-        return;
-    }
+    const text = formatResult(value);
 
-    const secondOperand = Number(currentInput);
-    const previousExpression =`${formatResult(firstOperand)} ${operator} ${currentInput} =`;
+    return text.startsWith("-") ? `(${text})` : text;
+}
 
-    const result = calculate(firstOperand,secondOperand,operator);
+function finishCalculation(a, operation, b) {
+
+    const result = calculate(a, b, operation);
 
     if (result === null) {
 
@@ -331,14 +363,49 @@ function performCalculation() {
         return;
     }
 
-    currentInput = formatResult(result);
-    expression.textContent = previousExpression;
+    const resultText = formatResult(result);
+    const expressionText = `${formatResult(a)} ${operation} ${operandText(b)} =`;
+
+    currentInput = resultText;
+    expression.textContent = expressionText;
     renderDisplay();
+
     firstOperand = null;
     operator = null;
     waitingForSecondOperand = false;
     justCalculated = true;
     percentApplied = false;
+
+    // Remember the operation so that pressing = again repeats it
+    lastOperator = operation;
+    lastOperand = b;
+
+    addToHistory(expressionText, resultText);
+}
+
+function performCalculation() {
+
+    if (isErrorState()) {
+        return;
+    }
+
+    // Pressing = again repeats the last operation:
+    // 5 + 3 = = = shows 8, 11, 14
+    if (operator === null) {
+
+        if (justCalculated && lastOperator !== null) {
+
+            finishCalculation(Number(currentInput), lastOperator, lastOperand);
+        }
+
+        return;
+    }
+
+    if (waitingForSecondOperand || justCalculated) {
+        return;
+    }
+
+    finishCalculation(firstOperand, operator, Number(currentInput));
 }
 
 
@@ -381,18 +448,60 @@ function deleteLastDigit() {
    13. PERCENTAGE
 ========================================= */
 
-// Percentage convention:
-// 50 % = 0.5
+// Percentage convention (same as phone calculators):
+//   50 %          = 0.5
+//   200 + 10 %    = 200 + 20    (10 % OF the first number, so = gives 220)
+//   200 - 10 %    = 200 - 20
+//   200 × 10 %    = 200 × 0.1   (and the same for ÷)
 
 function inputPercentage() {
 
-    if (waitingForSecondOperand ||justCalculated ||currentInput === "Error" ||currentInput === "Cannot divide by zero") {
+    if (waitingForSecondOperand || justCalculated || isErrorState()) {
         return;
     }
 
-    const result = Number(currentInput) / 100;
+    const value = Number(currentInput);
+    let result;
+
+    if (operator === "+" || operator === "−") {
+
+        result = firstOperand * value / 100;
+    }
+
+    else {
+
+        result = value / 100;
+    }
+
     currentInput = formatResult(result);
     percentApplied = true;
+    updateDisplay();
+}
+
+
+/* =========================================
+   13b. PLUS / MINUS (change sign)
+========================================= */
+
+function toggleSign() {
+
+    if (isErrorState()) {
+        return;
+    }
+
+    // "5 × ±" starts the second number as -0, so the next digit makes it negative
+    if (waitingForSecondOperand) {
+
+        currentInput = "-0";
+        waitingForSecondOperand = false;
+        updateDisplay();
+        return;
+    }
+
+    currentInput = currentInput.startsWith("-")
+        ? currentInput.slice(1)
+        : "-" + currentInput;
+
     updateDisplay();
 }
 
@@ -451,6 +560,13 @@ keypad.addEventListener("click", function(event) {
         return;
     }
 
+    // Plus / minus button
+    if (button.classList.contains("sign")) {
+
+        toggleSign();
+        return;
+    }
+
     // Equals button
     if (button.classList.contains("equals")) {
 
@@ -498,6 +614,19 @@ document.addEventListener("keydown", function(event) {
     body.classList.toggle("tab-navigation", navigating);
 
     if (navigating) {
+        return;
+    }
+
+    // While the history panel is open, the keys belong to it:
+    // Escape closes it, Enter / Space press the focused entry
+    if (!historyPanel.hidden) {
+
+        if (key === "Escape") {
+
+            event.preventDefault();
+            setHistoryOpen(false);
+        }
+
         return;
     }
 
@@ -581,7 +710,235 @@ document.addEventListener("pointerdown", function() {
 
 
 /* =========================================
-   17. INITIALIZATION
+   17. HISTORY (last 10 calculations)
 ========================================= */
+
+const HISTORY_KEY = "calculator-history";
+const MAX_HISTORY = 10;
+
+// A saved result must look like something formatResult() can produce
+const RESULT_PATTERN = /^-?\d+(\.\d+)?(e[+-]\d+)?$/i;
+
+function loadHistory() {
+
+    try {
+
+        const saved = JSON.parse(localStorage.getItem(HISTORY_KEY));
+
+        if (!Array.isArray(saved)) {
+            return [];
+        }
+
+        return saved
+            .filter(entry =>
+                entry &&
+                typeof entry.expression === "string" &&
+                typeof entry.result === "string" &&
+                RESULT_PATTERN.test(entry.result))
+            .slice(0, MAX_HISTORY)
+            .map(entry => ({ expression: entry.expression, result: entry.result }));
+    }
+
+    catch (error) {
+
+        // Storage blocked or data damaged: start with an empty history
+        return [];
+    }
+}
+
+function saveHistory() {
+
+    try {
+
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(calculationHistory));
+    }
+
+    catch (error) {
+
+        // Storage blocked (private window, full ...): history works until refresh
+    }
+}
+
+function addToHistory(expressionText, resultText) {
+
+    calculationHistory.unshift({ expression: expressionText, result: resultText });
+
+    if (calculationHistory.length > MAX_HISTORY) {
+
+        calculationHistory.length = MAX_HISTORY;
+    }
+
+    saveHistory();
+    renderHistory();
+}
+
+function renderHistory() {
+
+    historyList.replaceChildren();
+
+    calculationHistory.forEach(function(entry, index) {
+
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        const expressionLine = document.createElement("span");
+        const resultLine = document.createElement("span");
+
+        button.type = "button";
+        button.className = "history-item";
+        button.dataset.index = String(index);
+        button.setAttribute("aria-label", `${entry.expression} ${entry.result}. Use this result`);
+
+        expressionLine.className = "history-expression";
+        expressionLine.textContent = entry.expression;
+
+        resultLine.className = "history-result";
+        resultLine.textContent = entry.result;
+
+        button.append(expressionLine, resultLine);
+        item.append(button);
+        historyList.append(item);
+    });
+
+    const isEmpty = calculationHistory.length === 0;
+
+    historyList.hidden = isEmpty;
+    historyEmpty.hidden = !isEmpty;
+    historyClear.disabled = isEmpty;
+}
+
+function setHistoryOpen(open) {
+
+    const wasOpen = !historyPanel.hidden;
+
+    historyPanel.hidden = !open;
+    keypad.inert = open;
+
+    historyToggle.setAttribute("aria-expanded", String(open));
+    historyToggle.setAttribute("aria-label", open ? "Hide history" : "Show history");
+    historyToggle.title = open ? "Hide history" : "Show history";
+
+    if (open) {
+
+        const firstItem = historyList.querySelector(".history-item");
+        (firstItem || historyClose).focus();
+    }
+
+    else if (wasOpen) {
+
+        historyToggle.focus();
+    }
+}
+
+// Reuse a result from the history
+function useHistoryEntry(index) {
+
+    const entry = calculationHistory[index];
+
+    if (!entry) {
+        return;
+    }
+
+    currentInput = entry.result;
+    waitingForSecondOperand = false;
+
+    if (operator !== null) {
+
+        // In the middle of a calculation (7 × [history]):
+        // the result becomes the second number, and the next digit replaces it
+        percentApplied = true;
+        updateDisplay();
+    }
+
+    else {
+
+        // Otherwise it behaves like a fresh result
+        firstOperand = null;
+        justCalculated = true;
+        percentApplied = false;
+        lastOperator = null;
+        lastOperand = null;
+        updateDisplay();
+        expression.textContent = entry.expression;
+    }
+
+    setHistoryOpen(false);
+}
+
+historyToggle.addEventListener("click", function() {
+
+    setHistoryOpen(historyPanel.hidden);
+});
+
+historyClose.addEventListener("click", function() {
+
+    setHistoryOpen(false);
+});
+
+historyClear.addEventListener("click", function() {
+
+    calculationHistory = [];
+    saveHistory();
+    renderHistory();
+    historyClose.focus();
+});
+
+historyList.addEventListener("click", function(event) {
+
+    const button = event.target.closest(".history-item");
+
+    if (button) {
+
+        useHistoryEntry(Number(button.dataset.index));
+    }
+});
+
+
+/* =========================================
+   18. THEME (light / dark)
+========================================= */
+
+// The saved or system theme is set by a small script in calculator.html
+// (before the page is drawn, so there is no flash of the wrong theme).
+const THEME_KEY = "calculator-theme";
+
+function applyTheme(theme, remember) {
+
+    const nextTheme = theme === "light" ? "dark" : "light";
+
+    document.documentElement.dataset.theme = theme;
+
+    themeToggle.setAttribute("aria-label", `Switch to ${nextTheme} theme`);
+    themeToggle.title = `Switch to ${nextTheme} theme`;
+
+    if (remember) {
+
+        try {
+
+            localStorage.setItem(THEME_KEY, theme);
+        }
+
+        catch (error) {
+
+            // Storage blocked: the theme still changes until refresh
+        }
+    }
+}
+
+themeToggle.addEventListener("click", function() {
+
+    const isLight = document.documentElement.dataset.theme === "light";
+
+    applyTheme(isLight ? "dark" : "light", true);
+});
+
+
+/* =========================================
+   19. INITIALIZATION
+========================================= */
+
+applyTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark", false);
+
+calculationHistory = loadHistory();
+renderHistory();
 
 updateDisplay();
